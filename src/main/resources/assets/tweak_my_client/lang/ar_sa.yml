@@ -1,0 +1,505 @@
+tweak_my_client:
+  config:
+    category:
+      all:
+        name: الكل
+      debug:
+        name: تصحيح الأخطاء
+      disable:
+        name: تعطيل
+      feature:
+        name: ميزات
+      generic:
+        name: عام
+      patch:
+        name: إصلاحات
+    gui:
+      title:
+        .: "TweakMyClient - الإصدار: %1$s (%2$s)"
+      either_list_type:
+        value:
+          BLACKLIST: القائمة السوداء
+          WHITELIST: القائمة البيضاء
+    option:
+      # ================================ Generics ================================
+      getTargetBlockPosition:
+        name: الحصول على موضع الكتلة المستهدفة
+        comment: يحصل على موضع الكتلة التي تنظر إليها.
+      getTargetBlockPositionMaxDistance:
+        name: الحصول على موضع الكتلة المستهدفة - أقصى مسافة
+        comment: "أقصى مسافة لـ @config#getTargetBlockPosition@ (الوحدة: كتل)."
+      getTargetBlockPositionMessage:
+        name: الحصول على موضع الكتلة المستهدفة - الرسالة
+        comment: |-
+          رسالة @config#getTargetBlockPosition@.
+          انظر أيضًا: الإعداد @config#getTargetBlockPositionMessageMode@.
+      getTargetBlockPositionMessageMode:
+        name: الحصول على موضع الكتلة المستهدفة - وضع الرسالة
+        comment: |- 
+          وضع الطباعة لـ @config#getTargetBlockPosition@
+          انظر أيضًا: الإعداد @config#getTargetBlockPositionMessage@.
+        value:
+          PUBLIC: عامة
+          PRIVATE: خاصة
+      memoryCleaner:
+        name: منظف الذاكرة
+        comment: |-
+          يبدأ فورًا خيطًا جديدًا يستدعي System.gc() صراحةً.
+          ملاحظة:
+          - §cيرجى تنفيذ هذا الإجراء بحذر،§r
+          §cلأن تشغيله قد يسبب توقف اللعبة لفترة قصيرة§r
+          §cوقد لا يعطي دائمًا النتيجة المتوقعة،§r
+          §cلذا افعل ذلك على مسؤوليتك الخاصة!§r
+          - §eإذا طُبّق الخيار -XX:+DisableExplicitGC على JVM فلن يكون لهذا أي تأثير.§r
+          - §6قد لا يكون سلوك هذه الميزة متسقًا عند استخدام جامعات نفايات مختلفة.§r
+      openConfigGui:
+        name: فتح واجهة الإعدادات
+        comment: مفتاح اختصار لفتح واجهة إعدادات TweakMyClient داخل اللعبة.
+      syncBlocks:
+        name: مزامنة الكتل
+        comment: |-
+          يحاول إرسال حزم إلغاء الحفر إلى الخادم
+          للحصول على بيانات الكتل الصحيحة من الخادم.
+      syncInventory:
+        name: مزامنة المخزون
+        comment: |-
+          يحاول إرسال بيانات وهمية
+          للحصول على بيانات مخزون اللاعب الصحيحة من الخادم.
+      # ================================ Features ================================
+      attackEntityRestriction:
+        name: تقييد مهاجمة الكيانات
+        comment: لا يُسمح لك بمهاجمة أي كيان.
+      attackEntityRestrictionBlacklist:
+        name: تقييد مهاجمة الكيانات - القائمة السوداء
+        comment: الكيانات التي لن يُسمح لك بمهاجمتها مع @config#attackEntityRestriction@.
+      attackEntityRestrictionType:
+        name: تقييد مهاجمة الكيانات - النوع
+        comment: نوع تقييد الكيانات لـ @config#attackEntityRestriction@.
+      attackEntityRestrictionWhitelist:
+        name: تقييد مهاجمة الكيانات - القائمة البيضاء
+        comment: الكيانات التي يُسمح لك بمهاجمتها مع @config#attackEntityRestriction@.
+      autoClimb:
+        name: التسلق التلقائي
+        comment: |-
+          عندما تقترب من السلم أو الكرمة وترفع رأسك،
+          ستتسلق تلقائيًا.
+      autoDrop:
+        name: الرمي التلقائي
+        comment: يرمي تلقائيًا كل ما في مخزونك.
+      autoDropBlackList:
+        name: الرمي التلقائي - القائمة السوداء
+        comment: |-
+          العناصر التي ستُرمى من المخزون مع @config#autoDrop@.
+          ملاحظة: يدعم تحليل NBT.
+      autoDropInterval:
+        name: الرمي التلقائي - الفاصل الزمني
+        comment: "الفاصل الزمني لـ @config#autoDrop@ (الوحدة: gt)."
+      autoDropType:
+        name: الرمي التلقائي - النوع
+        comment: نوع تقييد العناصر لـ @config#autoDrop@.
+      autoDropWhiteList:
+        name: الرمي التلقائي - القائمة البيضاء
+        comment: |-
+          العناصر التي لن تُرمى من المخزون مع @config#autoDrop@.
+          ملاحظة: يدعم تحليل NBT.
+      autoReconnect:
+        name: إعادة الاتصال التلقائي
+        comment: |-
+          يعيد الاتصال تلقائيًا عند انقطاع اتصالك بالخادم.
+          سيُعطَّل هذا الإعداد تلقائيًا عند اكتشاف فشل في المصادقة.
+          يدعم الاختصارات AuthMe وOAuth وReAuth وIn-Game Account Switcher.
+          ملاحظة: يُكتشف فشل المصادقة بالتحقق مما إذا كان
+          سبب قطع الاتصال يطابق مفتاح الترجمة أو الترجمة المحددة،
+          وقد لا يكون ذلك دقيقًا بنسبة 100%% إذا لم يكن الخادم أصليًا.
+      autoReconnectInterval:
+        name: إعادة الاتصال التلقائي - الفاصل الزمني
+        comment: "الفاصل الزمني لـ @config#autoReconnect@ (الوحدة: ثوانٍ)."
+      autoRespawn:
+        name: الإحياء التلقائي
+        comment: يعيد إحياءك تلقائيًا كلما مُتّ.
+      autoTotem:
+        name: الطوطم التلقائي
+        comment: |-
+          ينقل طواطم الخلود تلقائيًا إلى يدك الثانوية.
+          ملاحظة: لن تُنقل طواطم الخلود الموجودة في شريط الأدوات.
+      breakingRestrictionBox:
+        name: صندوق تقييد الكسر
+        comment: |-
+          يقيّد سلوك الحفر لديك حسب المنطقة.
+          لن تتمكن من الحفر في المنطقة المحددة.
+      breakingRestrictionBoxBlacklist:
+        name: صندوق تقييد الكسر - القائمة السوداء
+        comment: الكتل التي لن يمكن كسرها في المنطقة المحددة مع @config#breakingRestrictionBox@.
+      breakingRestrictionBoxBlacklistColor:
+        name: صندوق تقييد الكسر - لون القائمة السوداء
+        comment: لون @config#breakingRestrictionBoxBlacklist@.
+      breakingRestrictionBoxType:
+        name: صندوق تقييد الكسر - النوع
+        comment: نوع تقييد المنطقة لـ @config#breakingRestrictionBox@.
+      breakingRestrictionBoxWhitelist:
+        name: صندوق تقييد الكسر - القائمة البيضاء
+        comment: الكتل التي يمكن كسرها في المنطقة المحددة مع @config#breakingRestrictionBox@.
+      breakingRestrictionBoxWhitelistColor:
+        name: صندوق تقييد الكسر - لون القائمة البيضاء
+        comment: لون @config#breakingRestrictionBoxWhitelist@.
+      breakingRestrictionFlat:
+        name: منع الحفر تحت القدمين
+        comment: |-
+          يمنعك من الحفر تحت قدميك،
+          يمكنك تجاوز هذا التقييد بالضغط على مفتاح التسلل.
+      clientEntityUpdateRestriction:
+        name: تقييد تحديث كيانات العميل
+        comment: |-
+          لا تحديث للكيانات في عالم العميل.
+          ملاحظة: سيُحدَّث اللاعب دائمًا.
+      clientEntityUpdateRestrictionBlacklist:
+        name: تقييد تحديث كيانات العميل - القائمة السوداء
+        comment: الكيانات التي لن تُحدَّث مع @config#clientEntityUpdateRestriction@.
+      clientEntityUpdateRestrictionType:
+        name: تقييد تحديث كيانات العميل - النوع
+        comment: نوع تقييد الكيانات لـ @config#clientEntityUpdateRestriction@.
+      clientEntityUpdateRestrictionWhitelist:
+        name: تقييد تحديث كيانات العميل - القائمة البيضاء
+        comment: الكيانات التي ستُحدَّث مع @config#clientEntityUpdateRestriction@.
+      crystalBeamRenderRestriction:
+        name: تقييد عرض شعاع البلورة
+        comment: لا يعود شعاع بلورة النهاية يُعرض.
+      crystalBeamRenderRestrictionType:
+        name: تقييد عرض شعاع البلورة - النوع
+        comment: |-
+          نوع التقييد لـ @config#crystalBeamRenderRestriction@.
+          حظر - يحظر عرض كل الأشعة.
+          الثابتة فقط - يعرض فقط الأشعة الصادرة من بلورات النهاية نحو إحداثيات ثابتة.
+          بلا - لا تقييد.
+          التتبع فقط - يعرض فقط الأشعة من تنين النهاية نحو بلورة النهاية.
+        value:
+          BLOCK: حظر
+          FIXED_ONLY: الثابتة فقط
+          NONE: بلا
+          TRACKING_ONLY: التتبع فقط
+      customBlockHitBoxBreakAnimation:
+        name: حركة كسر صندوق إصابة الكتلة المخصص
+        comment: |-
+          حركة الحفر لـ @config#customBlockHitBoxOutline@ و@config#customBlockHitBoxOverlay@.
+          للأسفل - مع تقدم الحفر، يعرض صندوق الإصابة حركة انكماش بطيئة من الأعلى إلى الأسفل.
+          بلا - بلا حركة.
+          انكماش - مع تقدم الحفر، يعرض صندوق الإصابة حركة انكماش بطيئة من الخارج إلى الداخل.
+        value:
+          DOWN: للأسفل
+          NONE: بلا
+          SHRINK: انكماش
+      customBlockHitBoxLinkedAdapter:
+        name: محوّل صندوق إصابة الكتلة المخصص المرتبط
+        comment: |-
+          يحاول تغيير حجم الهياكل متعددة الكتل، 
+          مثلًا ضرب صندوق كبير يعرض الصندوق الكبير كاملًا.
+          ملاحظة: هذا الإعداد لا يعمل دائمًا.
+          انظر أيضًا: الإعداد @config#customBlockHitBoxOutline@، @config#customBlockHitBoxOverlay@.
+      customBlockHitBoxDepthTest:
+        name: اختبار عمق صندوق إصابة الكتلة المخصص
+        comment: يفرض تعطيل اختبار العمق لـ @config#customBlockHitBoxOutline@ و@config#customBlockHitBoxOverlay@.
+      customBlockHitBoxOutline:
+        name: إطار صندوق إصابة الكتلة المخصص
+        comment: يفعّل عرض إطار صندوق إصابة الكتلة.
+      customBlockHitBoxOutlineColor:
+        name: إطار صندوق إصابة الكتلة المخصص - اللون
+        comment: لون @config#customBlockHitBoxOutline@.
+      customBlockHitBoxOutlineRainbow:
+        name: إطار صندوق إصابة الكتلة المخصص - قوس قزح
+        comment: |-
+          §cتحذير: تحتوي هذه الميزة على ألوان سريعة التغير§r
+          §cقد تسبب الصرع الحساس للضوء، لذا فعّلها بحذر!§r
+          يستخدم ألوان قوس قزح لـ @config#customBlockHitBoxOutline@.
+          ملاحظة: ستُستخدم الشفافية المحددة في @config#customBlockHitBoxOutlineColor@.
+      customBlockHitBoxOutlineRainbowSpeed:
+        name: إطار صندوق إصابة الكتلة المخصص - سرعة قوس قزح
+        comment: |-
+          §cتحذير: تحتوي هذه الميزة على ألوان سريعة التغير§r
+          §cقد تسبب الصرع الحساس للضوء، لذا اضبطها بحذر!§r
+          سرعة التحول لـ @config#customBlockHitBoxOutlineRainbow@.
+      customBlockHitBoxOverlay:
+        name: تعبئة صندوق إصابة الكتلة المخصص
+        comment: يفعّل عرض طبقة صندوق إصابة الكتلة.
+      customBlockHitBoxOverlayColor:
+        name: تعبئة صندوق إصابة الكتلة المخصص - اللون
+        comment: لون @config#customBlockHitBoxOverlay@.
+      customBlockHitBoxOverlayRainbow:
+        name: تعبئة صندوق إصابة الكتلة المخصص - قوس قزح
+        comment: |-
+          §cتحذير: تحتوي هذه الميزة على ألوان سريعة التغير§r
+          §cقد تسبب الصرع الحساس للضوء، لذا فعّلها بحذر!§r
+          يستخدم ألوان قوس قزح لـ @config#customBlockHitBoxOverlay@.
+          ملاحظة: ستُستخدم الشفافية المحددة في @config#customBlockHitBoxOverlayColor@.
+      customBlockHitBoxOverlayRainbowSpeed:
+        name: تعبئة صندوق إصابة الكتلة المخصص - سرعة قوس قزح
+        comment: |-
+          §cتحذير: تحتوي هذه الميزة على ألوان سريعة التغير§r
+          §cقد تسبب الصرع الحساس للضوء، لذا اضبطها بحذر!§r
+          سرعة التحول لـ @config#customBlockHitBoxOverlayRainbow@.
+      customGuiBackgroundColor:
+        name: لون خلفية الواجهة المخصص
+        comment: |-
+          خصّص لون خلفية الواجهة.
+          لون خلفية الشاشة تدرج خطي ينتقل
+          عموديًا من @config#customGuiBackgroundStartColor@ إلى @config#customGuiBackgroundStopColor@ من الأعلى إلى الأسفل.
+          انظر أيضًا: الإعداد @config#disableGuiShadowLayer@.
+      customGuiBackgroundStartColor:
+        name: لون خلفية الواجهة المخصص - لون البداية
+        comment: لون بداية التدرج لـ @config#customGuiBackgroundColor@.
+      customGuiBackgroundStopColor:
+        name: لون خلفية الواجهة المخصص - لون النهاية
+        comment: لون نهاية التدرج لـ @config#customGuiBackgroundColor@.
+      customSidebarBackgroundColor:
+        name: لون خلفية الشريط الجانبي المخصص
+        comment: |-
+          خصّص لون خلفية الشريط الجانبي.
+          انظر أيضًا: الإعداد @config#customSidebarContentColor@، @config#customSidebarTitleColor@.
+      customSidebarContentColor:
+        name: لون محتوى الشريط الجانبي المخصص
+        comment: |-
+          لون محتوى الشريط الجانبي لـ @config#customSidebarContentColor@.
+          انظر أيضًا: الإعداد @config#customSidebarBackgroundColor@، @config#customSidebarTitleColor@.
+      customSidebarTitleColor:
+        name: لون عنوان الشريط الجانبي المخصص
+        comment: |-
+          لون عنوان الشريط الجانبي لـ @config#customSidebarContentColor@.
+          انظر أيضًا: الإعداد @config#customSidebarBackgroundColor@، @config#customSidebarContentColor@.
+      customWindowIcon:
+        name: أيقونة النافذة المخصصة
+        comment: |-
+          خصّص أيقونة نافذتك.
+          يمكنك تحديد أيقوناتك الخاصة باستخدام مسارات حزمة الموارد التالية
+          لإصدارات Minecraft المستقرة:
+          tweakmyclient:texture/icon/icon_16x16.png
+          tweakmyclient:texture/icon/icon_32x32.png
+          tweakmyclient:texture/icon/icon_48x48.png
+          tweakmyclient:texture/icon/icon_64x64.png
+          tweakmyclient:texture/icon/icon_128x128.png
+          tweakmyclient:texture/icon/icon_256x256.png
+          للإصدارات التجريبية من Minecraft:
+          tweakmyclient:texture/icon/icon_snapshot_16x16.png
+          tweakmyclient:texture/icon/icon_snapshot_32x32.png
+          tweakmyclient:texture/icon/icon_snapshot_48x48.png
+          tweakmyclient:texture/icon/icon_snapshot_64x64.png
+          tweakmyclient:texture/icon/icon_snapshot_128x128.png
+          tweakmyclient:texture/icon/icon_snapshot_256x256.png
+          ملاحظة: يجب إعادة تحميل حزمة الموارد لتطبيق تغييرات الملفات.
+      customWindowTitle:
+        name: عنوان النافذة المخصص
+        comment: |-
+          خصّص عنوان نافذتك.
+          انظر أيضًا: الإعداد @config#customWindowTitleActivitySupport@، @config#customWindowTitleRandomly@.
+      customWindowTitleActivitySupport:
+        name: عنوان النافذة المخصص - دعم النشاط
+        comment: |-
+          دعم نشاط Minecraft لـ @config#customWindowTitle@.
+          يمكن تعيين عناوين منفصلة لأوقات النشاط وعدم النشاط.
+          انظر أيضًا: الإعداد @config#customWindowTitle@، @config#customWindowTitleRandomly@.
+      customWindowTitleList:
+        name: عنوان النافذة المخصص - القائمة
+        comment: |-
+          قائمة العناوين لـ @config#customWindowTitle@.
+          ملاحظة: لن يُختار العنوان عشوائيًا من القائمة إلا إذا كان @config#customWindowTitleRandomly@ 
+          مفعّلًا،
+          وإلا فسيُستخدم العنصر الأول دائمًا.
+      customWindowTitleWithActivityList:
+        name: عنوان النافذة المخصص - قائمة النشاط
+        comment: |-
+          قائمة العناوين لـ @config#customWindowTitleActivitySupport@.
+          ملاحظة: لن يُختار العنوان عشوائيًا من القائمة إلا إذا كان @config#customWindowTitleRandomly@ 
+          مفعّلًا،
+          وإلا فسيُستخدم العنصر الأول دائمًا.
+      customWindowTitleRandomly:
+        name: عنوان النافذة المخصص - عشوائي
+        comment: |-
+          عنوان عشوائي لـ @config#customWindowTitle@.
+          انظر أيضًا: الإعداد @config#customWindowTitle@، @config#customWindowTitleActivitySupport@.
+      daylightOverride:
+        name: تجاوز ضوء النهار
+        comment: يتجاوز وقت عالم العميل إلى وقت النهار الذي تريده.
+      daylightOverrideTime:
+        name: تجاوز ضوء النهار - الوقت
+        comment: وقت العالم لـ @config#daylightOverride@.
+      entityRenderingRestriction:
+        name: تقييد عرض الكيانات
+        comment: |-
+          لن تُعرض أي كيانات.
+          ملاحظة: سيُعرض اللاعبون دائمًا.
+      entityRenderingRestrictionBlacklist:
+        name: تقييد عرض الكيانات - القائمة السوداء
+        comment: الكيانات التي لن تُعرض مع @config#entityRenderingRestriction@.
+      entityRenderingRestrictionType:
+        name: تقييد عرض الكيانات - النوع
+        comment: نوع تقييد الكيانات لـ @config#entityRenderingRestriction@.
+      entityRenderingRestrictionWhitelist:
+        name: تقييد عرض الكيانات - القائمة البيضاء
+        comment: الكيانات التي ستُعرض مع @config#entityRenderingRestriction@.
+      flexibleSneaking:
+        name: التسلل المرن
+        comment: يتيح لك النزول مباشرة كتلة واحدة أثناء التسلل.
+      globalEventListener:
+        name: مستمع الأحداث العامة
+        comment: يطبع إحداثيات تشغيل الأحداث العامة.
+      instantBreakingCooldown:
+        name: مهلة الكسر الفوري
+        comment: يضيف مهلة 5 تكات لعب بعد الكسر الفوري.
+      itemGlintRestriction:
+        name: تقييد بريق العناصر
+        comment: لن يُعرض بريق أي عنصر.
+      itemGlintRestrictionBlacklist:
+        name: تقييد بريق العناصر - القائمة السوداء
+        comment: |-
+          العناصر التي لن يُعرض بريقها مع @config#itemGlintRestriction@.
+          ملاحظة: يدعم تحليل NBT.
+      itemGlintRestrictionType:
+        name: تقييد بريق العناصر - النوع
+        comment: نوع تقييد بريق العناصر لـ @config#itemGlintRestriction@.
+      itemGlintRestrictionWhiteList:
+        name: تقييد بريق العناصر - القائمة البيضاء
+        comment: |-
+          العناصر التي سيُعرض بريقها مع @config#itemGlintRestriction@.
+          ملاحظة: يدعم تحليل NBT.
+      lowHealthWarning:
+        name: تحذير انخفاض الصحة
+        comment: يرسل رسالة تحذير إلى شريط الإجراءات عندما تنخفض صحتك.
+      lowHealthWarningThreshold:
+        name: تحذير انخفاض الصحة - الحد
+        comment: حد الصحة لـ @config#lowHealthWarning@.
+      openWaterHelper:
+        name: مساعد المياه المفتوحة
+        comment: يعرض مربع تحديد المياه المفتوحة عند رمي الصنارة.
+      openWaterColor:
+        name: لون المياه المفتوحة
+        comment: لون المياه المفتوحة لـ @config#openWaterHelper@.
+      preventIntentionalGameDesign:
+        name: منع التصميم المتعمد للعبة
+        comment: |-
+          يمنعك من التفاعل مع التصميم المتعمد للعبة.
+          لن تتمكن من التفاعل مع السرير في الأبعاد التي لا يعمل فيها.
+          لإصدار Minecraft 1.16 وما بعده
+          يعمل هذا الخيار أيضًا مع مرساة الإحياء.
+      shallowWaterColor:
+        name: لون المياه الضحلة
+        comment: لون المياه الضحلة لـ @config#openWaterHelper@.
+      unfocusedCPU:
+        name: المعالج عند فقدان التركيز
+        comment: يعطّل منطق العرض الرئيسي لدى العميل بعد أن تفقد النافذة التركيز.
+      # ================================ Patches ================================
+      chunkEdgeLagFix:
+        name: إصلاح التقطع عند حواف القطع
+        comment: |-
+          يعطّل قائمة انتظار تحديث الإضاءة عند إلغاء تحميل القطع،
+          مما يقلل التقطع عند عبور حدود القطع في بعض الأحيان.
+      disableLitematicaEasyPlaceFailTip:
+        name: تعطيل تلميح فشل EasyPlace في Litematica
+        comment: يعطّل نافذة التنبيه المزعجة عند فشل easyPlace.
+      disableLitematicaSchematicVersionCheck:
+        name: تعطيل فحص إصدار مخطط Litematica
+        comment: |-
+          يزيل فحص الإصدار عند تحميل مخطط Litematica.
+          ملاحظة: تجاوز فحص الإصدار لتحميل المخطط
+          §cلا§r يغيّر حقيقة أنه غير متوافق أصلًا،
+          لذا افعل ذلك على مسؤوليتك الخاصة!
+      disableResourcePackIncompatibleTip:
+        name: تعطيل تلميح عدم توافق حزمة الموارد
+        comment: |-
+          لن تُعلَّم حزم الموارد غير المتوافقة بأنها غير متوافقة 
+          في قائمة حزم الموارد، ولن تظهر شاشة تأكيد
+          عند محاولة تحميلها.
+          ملاحظة: تجاوز فحص الإصدار لتحميل حزمة الموارد
+          §cلا§r يغيّر حقيقة أنها غير متوافقة أصلًا،
+          لذا افعل ذلك على مسؤوليتك الخاصة!
+      endPortalRendererFix:
+        name: إصلاح عارض بوابة النهاية
+        comment: إصلاح عارض بوابة النهاية
+      endPortalRenderMode:
+        name: وضع عرض بوابة النهاية
+        comment: |-
+          وضع العرض لـ @config#endPortalRenderMode@.
+          الأوضاع المتاحة كالتالي:
+          فعلي - يعرض بوابة النهاية باستخدام صندوق إصابتها.
+          كامل - يعرض بوابة النهاية ككتلة كاملة.
+          قديم - يعرض بوابة النهاية كما في Minecraft قبل 21w13a.
+          حديث - يعرض بوابة النهاية كما في Minecraft 21w13a وما بعده.
+        value:
+          ACTUAL: فعلي
+          FULL: كامل
+          LEGACY: قديم
+          MODERN: حديث
+      forceDebugInfoDetailed:
+        name: فرض معلومات التصحيح المفصلة
+        comment: |- 
+          يعرض دائمًا معلومات التصحيح كاملة، 
+          حتى لو كانت قاعدة اللعبة reducedDebugInfo مفعّلة.
+      forcePistonWithoutAffectByTool:
+        name: فرض المكبس دون تأثر بالأداة
+        comment: لن تُعد المعول أداة حفر فعالة للمكابس بعد الآن.
+      # ================================ Disables ================================
+      disableBossBarRender:
+        name: تعطيل عرض شريط الزعيم
+        comment: لا يعود شريط الزعيم يُعرض.
+      disableClientBlockEvent:
+        name: تعطيل أحداث الكتل لدى العميل
+        comment: لا تعود حزم أحداث الكتل القادمة من الخادم تُعالج.
+      disableEffectBoxRender:
+        name: تعطيل عرض مربع التأثيرات
+        comment: لا يعود مؤشر التأثيرات يُعرض عندما يكون عليك تأثير.
+      disableFireOverlayRender:
+        name: تعطيل عرض طبقة النار
+        comment: لا تعود طبقة النار تُعرض عندما تحترق.
+      disableFovAffectedBySpeed:
+        name: تعطيل تأثر مجال الرؤية بالسرعة
+        comment: لا يعود مضاعف السرعة يؤثر في مجال الرؤية.
+      disableGuiShadowLayer:
+        name: تعطيل طبقة ظل الواجهة
+        comment: لا يعود لون الخلفية المتدرج يُعرض عند فتح الواجهة.
+      disablePowderSnowOverlayRender:
+        name: تعطيل عرض طبقة الثلج الناعم
+        comment: لا تعود طبقة الثلج الناعم تُعرض عندما تتجمد.
+      disablePumpkinOverlayRender:
+        name: تعطيل عرض طبقة اليقطين
+        comment: لا تعود الطبقة تُعرض عندما ترتدي يقطينة.
+      disableScoreboardRender:
+        name: تعطيل عرض لوحة النقاط
+        comment: لا تعود لوحة النقاط تُعرض.
+      disableSlowdown:
+        name: تعطيل الإبطاء
+        comment: |-
+          لا يعود يتم إبطاؤك عند استخدام العناصر
+          أو المشي على الأسطح ذات المقاومة.
+          ملاحظة: قد يُعد هذا السلوك غشًا في بعض الخوادم.
+      disableToastRender:
+        name: تعطيل عرض الإشعارات المنبثقة
+        comment: لا تعود الإشعارات المنبثقة تُعرض.
+      # ================================ Debug ================================
+      debugMode:
+        name: وضع التصحيح
+        comment: |-
+          وضع التصحيح في TweakMyClient
+          عند تفعيله، ستُعرض إعدادات معاملات التصحيح والإعدادات غير المستوفية لاعتمادياتها
+          وستُفعَّل الوظائف المتعلقة بالتصحيح.
+      hideUnavailableConfigs:
+        name: إخفاء الإعدادات المتاحة
+        comment: يخفي في واجهة الإعدادات الإعدادات غير المتاحة بسبب عدم استيفاء علاقات الاعتماد.
+      resetConfigStatistic:
+        name: إعادة تعيين إحصاءات الإعدادات
+        comment: يعيد تعيين إحصاءات إعدادات TweakMyClient.
+  feature:
+    autoReconnect:
+      gui:
+        button:
+          reconnect: إعادة الاتصال
+          switcherss:
+            disabled: "إعادة الاتصال التلقائي(§cمعطّل§r)"
+            timer: "إعادة الاتصال التلقائي(§a%d§rث)"
+          authenticate:
+            authme: Auth Me
+            ias: IAS
+            oauth: OAuth
+            reauth: ReAuth
+    globalEventListener:
+      message:
+        prefix: "§e[GlobalEvent]§r: "
+        end_portal_spawn: "فُعّلت بوابة النهاية عند [x: %d, y: %d, z: %d]"
+        ender_dragon_death: "هُزم تنين النهاية عند [x: %d, y: %d, z: %d]"
+        wither_spawn: "ظهر الذابل عند [x: %d, y: %d, z: %d]"
