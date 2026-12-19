@@ -36,13 +36,13 @@ import top.hendrixshen.magiclib.libs.com.llamalad7.mixinextras.sugar.Local;
 //#endif
 // CHECKSTYLE.ON: ImportOrder
 
-// CHECKSTYLE.OFF: JavadocStyle
+// CHECKSTYLE.OFF: SummaryJavadoc
 /**
  * <li>mc1.14            : subproject 1.14.4</li>
  * <li>mc1.15 ~ mc1.21.11: subproject 1.16.5 (main project)        &lt;--------</li>
  * <li>mc26.1+           : subproject 26.1.2 [dummy]</li>
  */
-// CHECKSTYLE.ON: JavadocStyle
+// CHECKSTYLE.ON: SummaryJavadoc
 @Mixin(TheEndPortalRenderer.class)
 public abstract class MixinTheEndPortalRenderer {
     //#if MC < 26.1

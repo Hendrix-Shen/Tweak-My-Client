@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// CHECKSTYLE.OFF: JavadocStyle
+// CHECKSTYLE.OFF: SummaryJavadoc
 /**
  * <li>mc1.14 : subproject 1.14.4 [dummy]</li>
  * <li>mc1.15+: subproject 1.16.5 (main project)        &lt;--------</li>
  */
-// CHECKSTYLE.ON: JavadocStyle
+// CHECKSTYLE.ON: SummaryJavadoc
 @Mixin(Main.class)
 public abstract class MixinMain {
     @Inject(

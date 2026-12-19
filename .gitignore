@@ -32,3 +32,9 @@ bin/
 publish/
 run/
 local.properties
+
+# Temp
+.tmp/
+
+# Deepseek harness
+.dsh-meow/

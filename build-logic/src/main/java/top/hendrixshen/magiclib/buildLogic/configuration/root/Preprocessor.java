@@ -84,7 +84,8 @@ public abstract class Preprocessor implements Runnable {
             }).collect(Collectors.toList());
 
             int rootIdx = details.indexOf(rootNodeDetail);
-            Node rootNode = this.preprocessExtension.createNode(this.getRootNodeName(), rootNodeDetail.getMinecraftVersionNumber(), "");
+            Node rootNode = this.preprocessExtension.createNode(this.getRootNodeName(), rootNodeDetail.getMinecraftVersionNumber(),
+                    Preprocessor.getNodeMappings(rootNodeDetail));
             this.buildVersionChain(details, rootIdx, rootNode, multiPlatformSupport);
         });
     }
@@ -170,7 +171,12 @@ public abstract class Preprocessor implements Runnable {
     }
 
     private Node createNode(ProjectDetail detail) {
-        return new Node(detail.getProjectNameReal(), detail.getMinecraftVersionNumber(), "");
+        return new Node(detail.getProjectNameReal(), detail.getMinecraftVersionNumber(), Preprocessor.getNodeMappings(detail));
+    }
+
+    private static @Nullable String getNodeMappings(ProjectDetail detail) {
+        // The preprocessor uses null (not an empty mapping name) to identify unobfuscated Minecraft.
+        return detail.isUnobfuscatedVersion() ? null : "";
     }
 
     private String buildMappingFileName(ProjectDetail sourceDetail, ProjectDetail targetDetail, boolean multiPlatformSupport) {
