@@ -146,7 +146,14 @@ public class PatchedDisconnectedScreen extends Screen {
     //$$ }
     //#endif
 
-    //#if MC >= 26.1
+    //#if MC >= 26.4
+    //$$ @Override
+    //$$ public void extractRenderState(GuiGraphicsExtractor graphics) {
+    //$$     super.extractRenderState(graphics);
+    //$$     graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, -1);
+    //$$     this.message.extractRenderState(graphics);
+    //$$ }
+    //#elseif MC >= 26.1
     //$$ @Override
     //$$ public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
     //$$     super.extractRenderState(graphics, mouseX, mouseY, a);

@@ -2,12 +2,12 @@ package top.hendrixshen.tweakmyclient.impl.feature.customBlockHitBoxOverlay;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.lwjgl.opengl.GL11;
 import top.hendrixshen.magiclib.api.compat.minecraft.client.MinecraftCompat;
 import top.hendrixshen.magiclib.api.event.minecraft.render.RenderLevelListener;
 import top.hendrixshen.magiclib.api.render.context.LevelRenderContext;
 import top.hendrixshen.tweakmyclient.game.Configs;
 import top.hendrixshen.tweakmyclient.mixin.accessor.MultiPlayerGameModeAccessor;
+import top.hendrixshen.tweakmyclient.util.RenderGlobalCompat;
 import top.hendrixshen.tweakmyclient.util.RenderUtil;
 
 // CHECKSTYLE.OFF: ImportOrder
@@ -132,19 +132,22 @@ public class CustomBlockHitBoxRenderer implements RenderLevelListener {
                     % (100 * (101 - Configs.customBlockHitBoxOverlayRainbowSpeed.getIntegerValue()))
                     / (50F * (101 - Configs.customBlockHitBoxOverlayRainbowSpeed.getIntegerValue()));
 
-            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
-            GL11.glPolygonOffset(-1.0F, -1.0F);
-            RenderUtil.renderShapeOverlay(voxelShape,
-                    blockPos.getX() - vec3.x(), blockPos.getY() - vec3.y(), blockPos.getZ() - vec3.z(),
-                    Configs.customBlockHitBoxOverlayRainbow.getBooleanValue() ? new Color4f(
-                            0.5F + 0.5F * (float) Math.sin(k * Math.PI),
-                            0.5F + 0.5F * (float) Math.sin((k + 4F / 3F) * Math.PI),
-                            0.5F + 0.5F * (float) Math.sin((k + 8F / 3F) * Math.PI),
-                            Configs.customBlockHitBoxOverlayColor.getColor().a
-                    ) : Configs.customBlockHitBoxOverlayColor.getColor(),
-                    !(breakAnimationMode.isForceDisableDepthTest() && Configs.customBlockHitBoxDepthTest.getBooleanValue())
-            );
-            GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+            RenderGlobalCompat.enablePolygonOffset(-1.0F, -1.0F);
+
+            try {
+                RenderUtil.renderShapeOverlay(voxelShape,
+                        blockPos.getX() - vec3.x(), blockPos.getY() - vec3.y(), blockPos.getZ() - vec3.z(),
+                        Configs.customBlockHitBoxOverlayRainbow.getBooleanValue() ? new Color4f(
+                                0.5F + 0.5F * (float) Math.sin(k * Math.PI),
+                                0.5F + 0.5F * (float) Math.sin((k + 4F / 3F) * Math.PI),
+                                0.5F + 0.5F * (float) Math.sin((k + 8F / 3F) * Math.PI),
+                                Configs.customBlockHitBoxOverlayColor.getColor().a
+                        ) : Configs.customBlockHitBoxOverlayColor.getColor(),
+                        !(breakAnimationMode.isForceDisableDepthTest() && Configs.customBlockHitBoxDepthTest.getBooleanValue())
+                );
+            } finally {
+                RenderGlobalCompat.disablePolygonOffset();
+            }
         }
 
         if (Configs.customBlockHitBoxOutline.getBooleanValue()) {
@@ -152,20 +155,22 @@ public class CustomBlockHitBoxRenderer implements RenderLevelListener {
                     % (100 * (101 - Configs.customBlockHitBoxOutlineRainbowSpeed.getIntegerValue()))
                     / (50F * (101 - Configs.customBlockHitBoxOutlineRainbowSpeed.getIntegerValue()));
 
-            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
-            GL11.glPolygonOffset(-1.0F, -1.0F);
-            RenderUtil.renderShapeOutline(voxelShape,
-                    blockPos.getX() - vec3.x(), blockPos.getY() - vec3.y(), blockPos.getZ() - vec3.z(),
-                    Configs.customBlockHitBoxOutlineRainbow.getBooleanValue() ? new Color4f(
-                            0.5F + 0.5F * (float) Math.sin(k * Math.PI),
-                            0.5F + 0.5F * (float) Math.sin((k + 2F / 3F) * Math.PI),
-                            0.5F + 0.5F * (float) Math.sin((k + 6F / 3F) * Math.PI),
-                            Configs.customBlockHitBoxOutlineColor.getColor().a
-                    ) : Configs.customBlockHitBoxOutlineColor.getColor(),
-                    !(breakAnimationMode.isForceDisableDepthTest() && Configs.customBlockHitBoxDepthTest.getBooleanValue())
-            );
+            RenderGlobalCompat.enablePolygonOffset(-1.0F, -1.0F);
 
-            GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+            try {
+                RenderUtil.renderShapeOutline(voxelShape,
+                        blockPos.getX() - vec3.x(), blockPos.getY() - vec3.y(), blockPos.getZ() - vec3.z(),
+                        Configs.customBlockHitBoxOutlineRainbow.getBooleanValue() ? new Color4f(
+                                0.5F + 0.5F * (float) Math.sin(k * Math.PI),
+                                0.5F + 0.5F * (float) Math.sin((k + 2F / 3F) * Math.PI),
+                                0.5F + 0.5F * (float) Math.sin((k + 6F / 3F) * Math.PI),
+                                Configs.customBlockHitBoxOutlineColor.getColor().a
+                        ) : Configs.customBlockHitBoxOutlineColor.getColor(),
+                        !(breakAnimationMode.isForceDisableDepthTest() && Configs.customBlockHitBoxDepthTest.getBooleanValue())
+                );
+            } finally {
+                RenderGlobalCompat.disablePolygonOffset();
+            }
         }
     }
 

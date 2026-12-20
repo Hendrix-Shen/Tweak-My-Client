@@ -27,13 +27,13 @@ import top.hendrixshen.magiclib.libs.com.llamalad7.mixinextras.injector.wrapoper
 import java.nio.FloatBuffer;
 import java.util.Random;
 
-// CHECKSTYLE.OFF: JavadocStyle
+// CHECKSTYLE.OFF: SummaryJavadoc
 /**
  * <li>mc1.14            : subproject 1.14.4        &lt;--------</li>
  * <li>mc1.15 ~ mc1.21.11: subproject 1.16.5 (main project)</li>
  * <li>mc26.1+           : subproject 26.1.2 [dummy]</li>
  */
-// CHECKSTYLE.ON: JavadocStyle
+// CHECKSTYLE.ON: SummaryJavadoc
 @Mixin(TheEndPortalRenderer.class)
 public abstract class MixinTheEndPortalRenderer extends BlockEntityRenderer<TheEndPortalBlockEntity> {
     @Shadow

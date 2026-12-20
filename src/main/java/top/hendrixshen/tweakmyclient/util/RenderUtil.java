@@ -25,9 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //$$ import com.mojang.blaze3d.buffers.BufferUsage;
 //#endif
 
-//#if MC >= 12105
-//$$ import com.mojang.blaze3d.opengl.GlStateManager;
-//#else
+//#if MC < 12105
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //#endif
@@ -36,11 +34,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //$$ import com.mojang.blaze3d.vertex.BufferUploader;
 //#endif
 
-//#if 12105 > MC && MC > 11404
-import com.mojang.blaze3d.systems.RenderSystem;
-//#endif
-
-//#if 12103 > MC && MC > 11605
+//#if 12102 > MC && MC > 11605
 //$$ import net.minecraft.client.renderer.GameRenderer;
 //#endif
 
@@ -48,8 +42,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 //$$ import com.mojang.blaze3d.vertex.MeshData;
 //#endif
 
-//#if MC < 11500
-//$$ import com.mojang.blaze3d.platform.GlStateManager;
+//#if MC == 26.3
+//$$ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//#elseif MC >= 1.21.5
+//$$ import com.mojang.blaze3d.pipeline.RenderPipeline;
 //#endif
 // CHECKSTYLE.ON: ImportOrder
 
@@ -100,9 +96,7 @@ public class RenderUtil {
         );
     }
 
-    private static void drawBoundingBoxEdges(double minX, double minY, double minZ,
-                                             double maxX, double maxY, double maxZ,
-                                             @NotNull Color4f color, boolean depthTest) {
+    private static void beginOverlayState(boolean depthTest) {
         //#if MC < 12105
         if (!depthTest) {
             RenderGlobal.disableDepthTest();
@@ -110,21 +104,62 @@ public class RenderUtil {
         //#endif
 
         RenderGlobal.enableBlend();
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._disableCull();
-        //#elseif MC > 11404
-        RenderSystem.disableCull();
-        //#else
-        //$$ GlStateManager.disableCull();
-        //#endif
+        RenderGlobalCompat.disableCull();
         //#if MC < 11700
         RenderGlobal.disableTexture();
         //#endif
         //#if 12102 > MC && MC > 11605
         //$$ RenderGlobal.setShader(GameRenderer::getPositionColorShader);
         //#endif
+    }
 
+    private static void endOverlayState(boolean depthTest) {
+        //#if MC < 11700
+        RenderGlobal.enableTexture();
+        //#endif
+        RenderGlobalCompat.enableCull();
+        RenderGlobal.disableBlend();
+
+        //#if MC < 12105
+        if (!depthTest) {
+            RenderGlobal.enableDepthTest();
+        }
+        //#endif
+    }
+
+    //#if MC >= 1.21.5
+    //$$ private static RenderPipeline getOutlinePipeline(boolean depthTest) {
+    //$$     //#if MC >= 26.4
+    //$$     //$$ return depthTest ? MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_NO_DEPTH;
+    //$$     //#else
+    //$$     return depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL;
+    //$$     //#endif
+    //$$ }
+    //$$
+    //$$ private static RenderPipeline getOverlayPipeline(boolean depthTest) {
+    //$$     //#if MC >= 26.4
+    //$$     //$$ return depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH;
+    //$$     //#else
+    //$$     return depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL;
+    //$$     //#endif
+    //$$ }
+    //#endif
+
+    private static void drawBoundingBoxEdges(double minX, double minY, double minZ,
+                                             double maxX, double maxY, double maxZ,
+                                             @NotNull Color4f color, boolean depthTest) {
+        RenderUtil.beginOverlayState(depthTest);
+
+        try {
+            RenderUtil.drawBoundingBoxEdgesGeometry(minX, minY, minZ, maxX, maxY, maxZ, color, depthTest);
+        } finally {
+            RenderUtil.endOverlayState(depthTest);
+        }
+    }
+
+    private static void drawBoundingBoxEdgesGeometry(double minX, double minY, double minZ,
+                                                     double maxX, double maxY, double maxZ,
+                                                     @NotNull Color4f color, boolean depthTest) {
         //#if MC > 12104
         //$$ RenderContext ctx = new RenderContext(
         //$$         // CHECKSTYLE.OFF: NoWhitespaceBefore
@@ -132,7 +167,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:bounding_box_outline",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOutlinePipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -151,9 +186,6 @@ public class RenderUtil {
         BufferBuilder buffer = tesselator.getBuilder();
         buffer.begin(VertexFormatCompat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
         //#endif
-        //#endif
-        //#if 12102 > MC && MC > 11605
-        //$$ RenderSystem.setShader(GameRenderer::getPositionColorShader);
         //#endif
         RenderUtils.drawBoxAllEdgesBatchedLines(
                 //#if MC > 12006
@@ -192,52 +224,23 @@ public class RenderUtil {
         //#else
         tesselator.end();
         //#endif
-
-        //#if MC < 11700
-        RenderGlobal.enableTexture();
-        //#endif
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._enableCull();
-        //#elseif MC > 11404
-        RenderSystem.enableCull();
-        //#else
-        //$$ GlStateManager.enableCull();
-        //#endif
-        RenderGlobal.disableBlend();
-
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.enableDepthTest();
-        }
-        //#endif
     }
 
     private static void drawBoundingBoxOverlay(double minX, double minY, double minZ,
                                                double maxX, double maxY, double maxZ,
                                                @NotNull Color4f color, boolean depthTest) {
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.disableDepthTest();
+        RenderUtil.beginOverlayState(depthTest);
+
+        try {
+            RenderUtil.drawBoundingBoxOverlayGeometry(minX, minY, minZ, maxX, maxY, maxZ, color, depthTest);
+        } finally {
+            RenderUtil.endOverlayState(depthTest);
         }
-        //#endif
+    }
 
-        RenderGlobal.enableBlend();
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._disableCull();
-        //#elseif MC > 11404
-        RenderSystem.disableCull();
-        //#else
-        //$$ GlStateManager.disableCull();
-        //#endif
-        //#if MC < 11700
-        RenderGlobal.disableTexture();
-        //#endif
-        //#if 12102 > MC && MC > 11605
-        //$$ RenderGlobal.setShader(GameRenderer::getPositionColorShader);
-        //#endif
-
+    private static void drawBoundingBoxOverlayGeometry(double minX, double minY, double minZ,
+                                                       double maxX, double maxY, double maxZ,
+                                                       @NotNull Color4f color, boolean depthTest) {
         //#if MC > 12104
         //$$ RenderContext ctx = new RenderContext(
         //$$         // CHECKSTYLE.OFF: NoWhitespaceBefore
@@ -245,7 +248,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:bounding_box_overlay",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOverlayPipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -298,50 +301,19 @@ public class RenderUtil {
         //#else
         tesselator.end();
         //#endif
-
-        //#if MC < 11700
-        RenderGlobal.enableTexture();
-        //#endif
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._enableCull();
-        //#elseif MC > 11404
-        RenderSystem.enableCull();
-        //#else
-        //$$ GlStateManager.enableCull();
-        //#endif
-        RenderGlobal.disableBlend();
-
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.enableDepthTest();
-        }
-        //#endif
     }
 
     public static void renderShapeOutline(@NotNull VoxelShape voxelShape, double x, double y, double z, Color4f color, boolean depthTest) {
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.disableDepthTest();
+        RenderUtil.beginOverlayState(depthTest);
+
+        try {
+            RenderUtil.renderShapeOutlineGeometry(voxelShape, x, y, z, color, depthTest);
+        } finally {
+            RenderUtil.endOverlayState(depthTest);
         }
-        //#endif
+    }
 
-        RenderGlobal.enableBlend();
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._disableCull();
-        //#elseif MC > 11404
-        RenderSystem.disableCull();
-        //#else
-        //$$ GlStateManager.disableCull();
-        //#endif
-        //#if MC < 11700
-        RenderGlobal.disableTexture();
-        //#endif
-        //#if 12102 > MC && MC > 11605
-        //$$ RenderGlobal.setShader(GameRenderer::getPositionColorShader);
-        //#endif
-
+    private static void renderShapeOutlineGeometry(VoxelShape voxelShape, double x, double y, double z, Color4f color, boolean depthTest) {
         //#if MC > 12104
         //$$ RenderContext ctx = new RenderContext(
         //$$         // CHECKSTYLE.OFF: NoWhitespaceBefore
@@ -349,7 +321,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:shape_outline",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOutlinePipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -370,7 +342,10 @@ public class RenderUtil {
         //#endif
         //#endif
         voxelShape.forAllEdges((minX, minY, minZ, maxX, maxY, maxZ) -> {
-            //#if MC >= 1.21.11
+            //#if MC >= 26.4
+            //$$ builder.addVertex((float) (minX + x), (float) (minY + y), (float) (minZ + z)).setColor(color.r, color.g, color.b, color.a);
+            //$$ builder.addVertex((float) (maxX + x), (float) (maxY + y), (float) (maxZ + z)).setColor(color.r, color.g, color.b, color.a);
+            //#elseif MC >= 1.21.11
             //$$ builder.addVertex((float) (minX + x), (float) (minY + y), (float) (minZ + z)).setColor(color.r, color.g, color.b, color.a).setLineWidth(1.0F);
             //$$ builder.addVertex((float) (maxX + x), (float) (maxY + y), (float) (maxZ + z)).setColor(color.r, color.g, color.b, color.a).setLineWidth(1.0F);
             //#elseif MC >= 12105
@@ -403,50 +378,19 @@ public class RenderUtil {
         //#else
         tesselator.end();
         //#endif
-
-        //#if MC < 11700
-        RenderGlobal.enableTexture();
-        //#endif
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._enableCull();
-        //#elseif MC > 11404
-        RenderSystem.enableCull();
-        //#else
-        //$$ GlStateManager.enableCull();
-        //#endif
-        RenderGlobal.disableBlend();
-
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.enableDepthTest();
-        }
-        //#endif
     }
 
     public static void renderShapeOverlay(@NotNull VoxelShape voxelShape, double x, double y, double z, Color4f color, boolean depthTest) {
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.disableDepthTest();
+        RenderUtil.beginOverlayState(depthTest);
+
+        try {
+            RenderUtil.renderShapeOverlayGeometry(voxelShape, x, y, z, color, depthTest);
+        } finally {
+            RenderUtil.endOverlayState(depthTest);
         }
-        //#endif
+    }
 
-        RenderGlobal.enableBlend();
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._disableCull();
-        //#elseif MC > 11404
-        RenderSystem.disableCull();
-        //#else
-        //$$ GlStateManager.disableCull();
-        //#endif
-        //#if MC < 11700
-        RenderGlobal.disableTexture();
-        //#endif
-        //#if 12102 > MC && MC > 11605
-        //$$ RenderGlobal.setShader(GameRenderer::getPositionColorShader);
-        //#endif
-
+    private static void renderShapeOverlayGeometry(VoxelShape voxelShape, double x, double y, double z, Color4f color, boolean depthTest) {
         //#if MC > 12104
         //$$ RenderContext ctx = new RenderContext(
         //$$         // CHECKSTYLE.OFF: NoWhitespaceBefore
@@ -454,7 +398,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:shape_overlay",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOverlayPipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -509,25 +453,6 @@ public class RenderUtil {
         //$$ RenderUtil.end(buffer);
         //#else
         tesselator.end();
-        //#endif
-
-        //#if MC < 11700
-        RenderGlobal.enableTexture();
-        //#endif
-        // TODO: Migrate to RenderGlobal.
-        //#if MC >= 12105
-        //$$ GlStateManager._enableCull();
-        //#elseif MC > 11404
-        RenderSystem.enableCull();
-        //#else
-        //$$ GlStateManager.enableCull();
-        //#endif
-        RenderGlobal.disableBlend();
-
-        //#if MC < 12105
-        if (!depthTest) {
-            RenderGlobal.enableDepthTest();
-        }
         //#endif
     }
 

@@ -2,13 +2,13 @@ package top.hendrixshen.tweakmyclient.impl.feature.openWaterHelper;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.lwjgl.opengl.GL11;
 import top.hendrixshen.magiclib.api.event.minecraft.render.RenderLevelListener;
 import top.hendrixshen.magiclib.api.render.context.LevelRenderContext;
 import top.hendrixshen.magiclib.impl.malilib.config.option.MagicConfigColor;
 import top.hendrixshen.tweakmyclient.game.Configs;
 import top.hendrixshen.tweakmyclient.mixin.accessor.FishingHookAccessor;
 import top.hendrixshen.tweakmyclient.util.AreaBox;
+import top.hendrixshen.tweakmyclient.util.RenderGlobalCompat;
 import top.hendrixshen.tweakmyclient.util.RenderUtil;
 
 import net.minecraft.client.Minecraft;
@@ -17,12 +17,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.projectile.FishingHook;
 
-// CHECKSTYLE.OFF: JavadocStyle
+// CHECKSTYLE.OFF: SummaryJavadoc
 /**
  * <li>mc1.14 ~ mc1.15: subproject 1.15.2 [dummy]</li>
  * <li>mc1.16+        : subproject 1.16.5 (main project)        &lt;--------</li>
  */
-// CHECKSTYLE.ON: JavadocStyle
+// CHECKSTYLE.ON: SummaryJavadoc
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public class OpenWaterHelperRenderer implements RenderLevelListener {
     @Getter(lazy = true)
@@ -56,8 +56,12 @@ public class OpenWaterHelperRenderer implements RenderLevelListener {
                 fishHookPos.getX() - 2, fishHookPos.getY() - 3, fishHookPos.getZ() - 2,
                 fishHookPos.getX() + 2, fishHookPos.getY(), fishHookPos.getZ() + 2
         );
-        GL11.glEnable(GL11.GL_LINE_SMOOTH);
-        RenderUtil.renderAreaOutline(areaBox, color.getColor(), false);
-        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        RenderGlobalCompat.enableLineSmooth();
+
+        try {
+            RenderUtil.renderAreaOutline(areaBox, color.getColor(), false);
+        } finally {
+            RenderGlobalCompat.disableLineSmooth();
+        }
     }
 }

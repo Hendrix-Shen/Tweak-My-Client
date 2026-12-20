@@ -2,12 +2,12 @@ package top.hendrixshen.tweakmyclient.impl.feature.breakingRestrictionBox;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.lwjgl.opengl.GL11;
 import top.hendrixshen.magiclib.api.event.minecraft.render.RenderLevelListener;
 import top.hendrixshen.magiclib.api.render.context.LevelRenderContext;
 import top.hendrixshen.tweakmyclient.game.Configs;
 import top.hendrixshen.tweakmyclient.impl.config.EitherUsageRestriction.EitherListType;
 import top.hendrixshen.tweakmyclient.util.AreaBox;
+import top.hendrixshen.tweakmyclient.util.RenderGlobalCompat;
 import top.hendrixshen.tweakmyclient.util.RenderUtil;
 
 // CHECKSTYLE.OFF: ImportOrder
@@ -48,13 +48,20 @@ public class RestrictionBoxRenderer implements RenderLevelListener {
     }
 
     public void renderAreaBox(AreaBox areaBox, Color4f outlineColor, Color4f fillColor) {
-        GL11.glEnable(GL11.GL_LINE_SMOOTH);
-        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
-        GL11.glPolygonOffset(-1.0F, -1.0F);
-        RenderUtil.renderAreaOutline(areaBox, outlineColor, false);
-        RenderUtil.renderAreaOverlay(areaBox, fillColor, true);
-        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
-        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        RenderGlobalCompat.enableLineSmooth();
+
+        try {
+            RenderGlobalCompat.enablePolygonOffset(-1.0F, -1.0F);
+
+            try {
+                RenderUtil.renderAreaOutline(areaBox, outlineColor, false);
+                RenderUtil.renderAreaOverlay(areaBox, fillColor, true);
+            } finally {
+                RenderGlobalCompat.disablePolygonOffset();
+            }
+        } finally {
+            RenderGlobalCompat.disableLineSmooth();
+        }
     }
 
     public void updateOutlineColor() {

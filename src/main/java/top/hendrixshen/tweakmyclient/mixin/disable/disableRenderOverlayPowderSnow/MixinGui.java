@@ -4,13 +4,13 @@ import top.hendrixshen.magiclib.api.preprocess.DummyClass;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-// CHECKSTYLE.OFF: JavadocStyle
+// CHECKSTYLE.OFF: SummaryJavadoc
 /**
  * <li>mc1.14 ~ mc1.16: subproject 1.16.5 (main project) [dummy]        &lt;--------</li>
  * <li>mc1.17 ~ mc26.1: subproject 1.17.1</li>
  * <li>mc26.2+        : subproject 26.2 [dummy]</li>
  */
-// CHECKSTYLE.ON: JavadocStyle
+// CHECKSTYLE.ON: SummaryJavadoc
 @Mixin(DummyClass.class)
 public abstract class MixinGui {
 }
