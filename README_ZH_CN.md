@@ -56,6 +56,8 @@
 - Minecraft 1.21.11
 - Minecraft 26.1.2
 - Minecraft 26.2
+- Minecraft 26.3
+- Minecraft 26.4
 
 ### 混淆映射表
 

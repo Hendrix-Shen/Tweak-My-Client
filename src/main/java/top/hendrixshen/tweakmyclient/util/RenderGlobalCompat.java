@@ -6,6 +6,13 @@ import org.lwjgl.opengl.GL11;
 import top.hendrixshen.magiclib.api.render.RenderBackend;
 
 // CHECKSTYLE.OFF: ImportOrder
+//#if MC >= 26.4
+//$$ import com.mojang.blaze3d.systems.RenderSystem;
+//$$ import top.hendrixshen.magiclib.mixin.minecraft.accessor.FrontendGpuDeviceAccessor;
+//$$ import top.hendrixshen.magiclib.mixin.minecraft.accessor.GlDeviceAccessor;
+//$$ import java.util.function.Consumer;
+//#endif
+
 //#if MC >= 26.3
 //$$ import com.mojang.renderpearl.backend.opengl.GlStateManager;
 //#elseif MC >= 12105
@@ -20,9 +27,20 @@ import com.mojang.blaze3d.systems.RenderSystem;
 /** Temporary compatibility methods for state not exposed by MagicLib's RenderGlobal. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RenderGlobalCompat {
+    //#if MC >= 26.4
+    //$$ private static void withGlStateManager(Consumer<GlStateManager> action) {
+    //$$     if (RenderSystem.tryGetDevice() instanceof FrontendGpuDeviceAccessor frontend
+    //$$             && frontend.magiclib$getBackend() instanceof GlDeviceAccessor glDevice) {
+    //$$         action.accept(glDevice.magiclib$getStateManager());
+    //$$     }
+    //$$ }
+    //#endif
+
     public static void enableCull() {
         if (RenderBackend.getCurrent().supportsImmediateState()) {
-            //#if MC >= 12105
+            //#if MC >= 26.4
+            //$$ RenderGlobalCompat.withGlStateManager(GlStateManager::_enableCull);
+            //#elseif MC >= 12105
             //$$ GlStateManager._enableCull();
             //#elseif MC > 11404
             RenderSystem.enableCull();
@@ -34,7 +52,9 @@ public class RenderGlobalCompat {
 
     public static void disableCull() {
         if (RenderBackend.getCurrent().supportsImmediateState()) {
-            //#if MC >= 12105
+            //#if MC >= 26.4
+            //$$ RenderGlobalCompat.withGlStateManager(GlStateManager::_disableCull);
+            //#elseif MC >= 12105
             //$$ GlStateManager._disableCull();
             //#elseif MC > 11404
             RenderSystem.disableCull();

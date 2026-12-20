@@ -1,6 +1,6 @@
 [versions]
-magiclib = "0.8.900-beta"
-# Keep these compatible with the maLiLib/MaFgLib versions provided by MagicLib.
+magiclib = "0.8.901-beta"
+
 litematica-mc11404 = "0.0.0-dev.20200123.linearpaste"
 litematica-mc11502 = "0.0.0-dev.20201006.194726"
 litematica-mc11605 = "0.0.0-dev.20210917.192300"
@@ -23,6 +23,7 @@ litematica-mc12111 = "0.26.17"
 litematica-mc260102 = "0.27.15"
 litematica-mc260200 = "0.28.9"
 litematica-mc260300 = "0.29.2"
+litematica-mc260401 = "0.30.2"
 
 forgematica-mc12001 = "YncE2C0Y" # 0.1.13-mc1.20.1
 
@@ -49,5 +50,6 @@ litematica-mc12111 = { module = "maven.modrinth:litematica", version.ref = "lite
 litematica-mc260102 = { module = "maven.modrinth:litematica", version.ref = "litematica-mc260102" }
 litematica-mc260200 = { module = "maven.modrinth:litematica", version.ref = "litematica-mc260200" }
 litematica-mc260300 = { module = "maven.modrinth:litematica", version.ref = "litematica-mc260300" }
+litematica-mc260401 = { module = "maven.modrinth:litematica", version.ref = "litematica-mc260401" }
 
 forgematica-mc12001 = { module = "maven.modrinth:forgematica", version.ref = "forgematica-mc12001" }

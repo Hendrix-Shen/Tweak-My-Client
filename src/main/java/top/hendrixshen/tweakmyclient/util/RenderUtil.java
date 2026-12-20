@@ -41,6 +41,12 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //#if MC > 12006
 //$$ import com.mojang.blaze3d.vertex.MeshData;
 //#endif
+
+//#if MC == 26.3
+//$$ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//#elseif MC >= 1.21.5
+//$$ import com.mojang.blaze3d.pipeline.RenderPipeline;
+//#endif
 // CHECKSTYLE.ON: ImportOrder
 
 public class RenderUtil {
@@ -121,6 +127,24 @@ public class RenderUtil {
         //#endif
     }
 
+    //#if MC >= 1.21.5
+    //$$ private static RenderPipeline getOutlinePipeline(boolean depthTest) {
+    //$$     //#if MC >= 26.4
+    //$$     //$$ return depthTest ? MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_LEQUAL_DEPTH : MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_NO_DEPTH;
+    //$$     //#else
+    //$$     return depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL;
+    //$$     //#endif
+    //$$ }
+    //$$
+    //$$ private static RenderPipeline getOverlayPipeline(boolean depthTest) {
+    //$$     //#if MC >= 26.4
+    //$$     //$$ return depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH;
+    //$$     //#else
+    //$$     return depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL;
+    //$$     //#endif
+    //$$ }
+    //#endif
+
     private static void drawBoundingBoxEdges(double minX, double minY, double minZ,
                                              double maxX, double maxY, double maxZ,
                                              @NotNull Color4f color, boolean depthTest) {
@@ -143,7 +167,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:bounding_box_outline",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOutlinePipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -224,7 +248,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:bounding_box_overlay",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOverlayPipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -297,7 +321,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:shape_outline",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOutlinePipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
@@ -318,7 +342,10 @@ public class RenderUtil {
         //#endif
         //#endif
         voxelShape.forAllEdges((minX, minY, minZ, maxX, maxY, maxZ) -> {
-            //#if MC >= 1.21.11
+            //#if MC >= 26.4
+            //$$ builder.addVertex((float) (minX + x), (float) (minY + y), (float) (minZ + z)).setColor(color.r, color.g, color.b, color.a);
+            //$$ builder.addVertex((float) (maxX + x), (float) (maxY + y), (float) (maxZ + z)).setColor(color.r, color.g, color.b, color.a);
+            //#elseif MC >= 1.21.11
             //$$ builder.addVertex((float) (minX + x), (float) (minY + y), (float) (minZ + z)).setColor(color.r, color.g, color.b, color.a).setLineWidth(1.0F);
             //$$ builder.addVertex((float) (maxX + x), (float) (maxY + y), (float) (maxZ + z)).setColor(color.r, color.g, color.b, color.a).setLineWidth(1.0F);
             //#elseif MC >= 12105
@@ -371,7 +398,7 @@ public class RenderUtil {
         //$$         //#if MC >= 12107
         //$$         //$$ () -> "tweak_my_client:shape_overlay",
         //$$         //#endif
-        //$$         depthTest ? MaLiLibPipelines.POSITION_COLOR_MASA : MaLiLibPipelines.POSITION_COLOR_MASA_NO_DEPTH_NO_CULL
+        //$$         RenderUtil.getOverlayPipeline(depthTest)
         //$$         //#if MC >= 26.2
         //$$         //$$ , 0
         //$$         //#endif
