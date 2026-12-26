@@ -33,7 +33,7 @@ public abstract class MixinLocalPlayer extends LivingEntity {
             //#endif
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem ()Z"
+                    target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"
                     // CHECKSTYLE.OFF: NoWhitespaceBefore
                     // CHECKSTYLE.OFF: SeparatorWrap
                     //#if MC < 12111
