@@ -27,8 +27,6 @@ import net.fabricmc.loader.impl.FabricLoaderImpl;
 
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
@@ -65,26 +63,25 @@ public class CustomWindowTitleHandler implements MinecraftListener {
             .put("{mc_username}", () -> Minecraft.getInstance().getUser().getName())
             .put("{mc_activity}", this::getCurrentActivity)
             .put("{mc_activity_origin}", this::getCurrentActivityOrigin)
-            .put("{mc_fps}", () -> String.valueOf(this.fps))
             .build();
     private final Minecraft mc = Minecraft.getInstance();
-    private final TitleChanger titleChanger = new TitleChanger();
-    private Thread workThread = null;
-    private volatile boolean shouldChangerRun = false;
+    private Thread workThread;
+    private boolean shuttingDown;
+    private boolean titleEnabled;
+    private volatile boolean titleChangePending;
     private volatile String currentTitle = "";
     private volatile String currentTitleWithActivity = "";
-    private int fps = 0;
+    private volatile int fps;
 
     private void startTitleChangerThread() {
-        if (this.workThread == null || !this.workThread.isAlive()) {
-            this.workThread = new Thread(this.titleChanger);
-            this.workThread.start();
-        }
+        // Keep title updates off the render thread without keeping the JVM alive during shutdown.
+        this.workThread = new Thread(this::runTitleChanger, "TweakMyClient Window Title Changer");
+        this.workThread.setDaemon(true);
+        this.workThread.start();
     }
 
     private void stopTitleChangerThread() {
-        if (this.workThread != null && this.workThread.isAlive()) {
-            this.titleChanger.stop();
+        if (this.workThread != null) {
             this.workThread.interrupt();
         }
     }
@@ -116,6 +113,14 @@ public class CustomWindowTitleHandler implements MinecraftListener {
 
     public void updateFps(int fps) {
         this.fps = fps;
+
+        if (this.titleChangePending && this.applyPendingTitleChange()) {
+            //#if MC > 11404
+            this.mc.updateTitle();
+            //#else
+            //$$ GLFW.glfwSetWindowTitle(MinecraftCompat.getInstance().getWindow().getWindow(), "Minecraft " + SharedConstants.getCurrentVersion().getName());
+            //#endif
+        }
     }
 
     public String getCurrentTitle() {
@@ -157,19 +162,35 @@ public class CustomWindowTitleHandler implements MinecraftListener {
         return Configs.customWindowTitleActivitySupport.getBooleanValue() && clientPacketListener != null && clientPacketListener.getConnection().isConnected();
     }
 
-    public void checkThread() {
-        this.shouldChangerRun = Configs.customWindowTitle.getBooleanValue();
-
-        if (this.shouldChangerRun) {
-            this.startTitleChangerThread();
-        } else {
-            this.stopTitleChangerThread();
-            //#if MC > 11404
-            this.mc.updateTitle();
-            //#else
-            //$$ GLFW.glfwSetWindowTitle(MinecraftCompat.getInstance().getWindow().getWindow(), "Minecraft " + SharedConstants.getCurrentVersion().getName());
-            //#endif
+    public synchronized void checkThread() {
+        if (this.shuttingDown) {
+            return;
         }
+
+        this.titleEnabled = Configs.customWindowTitle.getBooleanValue();
+
+        if (!this.titleEnabled) {
+            this.stopTitleChangerThread();
+        }
+
+        this.titleChangePending = true;
+    }
+
+    private synchronized boolean applyPendingTitleChange() {
+        // Keep the old worker until any in-flight native title update has finished.
+        if (!this.titleChangePending || (this.workThread != null && this.workThread.isAlive())) {
+            return false;
+        }
+
+        this.titleChangePending = false;
+        this.workThread = null;
+
+        if (this.titleEnabled) {
+            this.startTitleChangerThread();
+            return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -177,52 +198,44 @@ public class CustomWindowTitleHandler implements MinecraftListener {
         this.checkThread();
     }
 
-    private static class TitleChanger implements Runnable {
-        public AtomicBoolean running = new AtomicBoolean(false);
-        private long nextTickTime = 0;
+    public synchronized void onShutdown() {
+        this.shuttingDown = true;
+        this.titleChangePending = false;
+        this.stopTitleChangerThread();
+    }
 
-        @Override
-        public void run() {
-            this.running.set(true);
-            this.nextTickTime = System.currentTimeMillis();
+    private void runTitleChanger() {
+        Thread worker = Thread.currentThread();
 
-            while (this.running.get()) {
-                this.nextTickTime += 1000L;
+        try {
+            while (!worker.isInterrupted()) {
+                String title = this.getRealtimeTitle();
 
-                try {
-                    CustomWindowTitleHandler.getInstance().getCurrentTitle();
-                    //#if MC >= 26.3
-                    //$$ MinecraftCompat.getInstance().getWindow().setTitle(this.getRealtimeTitle());
-                    //#else
-                    GLFW.glfwSetWindowTitle(MinecraftCompat.getInstance().getWindow().getWindow(), this.getRealtimeTitle());
-                    //#endif
-                    this.waitUntilNextTick();
-                } catch (Exception e) {
-                    top.hendrixshen.tweakmyclient.SharedConstants.getLogger().error("Exception in title changer", e);
-                    this.stop();
+                if (worker.isInterrupted()) {
+                    return;
                 }
+
+                //#if MC >= 26.3
+                //$$ MinecraftCompat.getInstance().getWindow().setTitle(title);
+                //#else
+                GLFW.glfwSetWindowTitle(MinecraftCompat.getInstance().getWindow().getWindow(), title);
+                //#endif
+                Thread.sleep(1000L);
             }
+        } catch (InterruptedException ignored) {
+            // Disabling the feature or closing the client wakes the worker immediately.
+        } catch (Exception e) {
+            top.hendrixshen.tweakmyclient.SharedConstants.getLogger().error("Exception in title changer", e);
+        }
+    }
+
+    private String getRealtimeTitle() {
+        String title = this.getCurrentTitle();
+
+        for (Entry<String, Supplier<String>> entry : this.PLACEHOLDER_MAP_DYNAMIC.entrySet()) {
+            title = title.replace(entry.getKey(), entry.getValue().get());
         }
 
-        public void stop() {
-            this.running.set(false);
-        }
-
-        private String getRealtimeTitle() {
-            String title = CustomWindowTitleHandler.getInstance().getCurrentTitle();
-
-            for (Entry<String, Supplier<String>> entry : CustomWindowTitleHandler.getInstance().PLACEHOLDER_MAP_DYNAMIC.entrySet()) {
-                title = title.replace(entry.getKey(), entry.getValue().get());
-            }
-
-            return title.replace("{mc_fps}", String.valueOf(CustomWindowTitleHandler.getInstance().fps));
-        }
-
-        private void waitUntilNextTick() {
-            while (System.currentTimeMillis() < this.nextTickTime) {
-                Thread.yield();
-                LockSupport.parkNanos(100_000L);
-            }
-        }
+        return title.replace("{mc_fps}", String.valueOf(this.fps));
     }
 }
