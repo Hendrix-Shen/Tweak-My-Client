@@ -31,6 +31,7 @@ import top.hendrixshen.tweakmyclient.SharedConstants;
 import top.hendrixshen.tweakmyclient.api.event.LocalPlayerListener;
 import top.hendrixshen.tweakmyclient.impl.config.AreaBoxEitherRestriction;
 import top.hendrixshen.tweakmyclient.impl.config.EitherUsageRestriction.EitherListType;
+import top.hendrixshen.tweakmyclient.impl.config.InGameParserHandler;
 import top.hendrixshen.tweakmyclient.impl.config.ItemStackRestriction;
 import top.hendrixshen.tweakmyclient.impl.feature.autoDrop.AutoDropHandler;
 import top.hendrixshen.tweakmyclient.impl.feature.autoTotem.AutoTotemHandler;
@@ -427,6 +428,11 @@ public class Configs {
         MagicConfigManager.setHotkeyCallback(Configs.syncInventory, InventoryRefresher::refresh, true);
 
         // Value listeners
+        Configs.autoDropRestriction.setListType((ListType) Configs.autoDropType.getOptionListValue());
+        Configs.autoDropRestriction.setListContents(Configs.autoDropBlackList.getStrings(), Configs.autoDropWhiteList.getStrings());
+        Configs.autoDropBlackList.setValueChangeCallback(list -> Configs.autoDropRestriction.setListContents(Configs.autoDropBlackList.getStrings(), Configs.autoDropWhiteList.getStrings()));
+        Configs.autoDropType.setValueChangeCallback(optionList -> Configs.autoDropRestriction.setListType((ListType) optionList.getOptionListValue()));
+        Configs.autoDropWhiteList.setValueChangeCallback(list -> Configs.autoDropRestriction.setListContents(Configs.autoDropBlackList.getStrings(), Configs.autoDropWhiteList.getStrings()));
         Configs.customWindowIcon.setValueChangeCallback(bl -> CustomIconHelper.updateIcon());
         Configs.customWindowTitle.setValueChangeCallback(bl -> CustomWindowTitleHandler.getInstance().checkThread());
         Configs.customWindowTitleActivitySupport.setValueChangeCallback(list -> CustomWindowTitleHandler.getInstance().onConfigUpdate());
@@ -445,6 +451,7 @@ public class Configs {
         // Event listeners
         MagicLib.getInstance().getEventManager().register(LocalPlayerListener.class, AutoDropHandler.getInstance());
         MagicLib.getInstance().getEventManager().register(LocalPlayerListener.class, AutoTotemHandler.getInstance());
+        MagicLib.getInstance().getEventManager().register(LocalPlayerListener.class, InGameParserHandler.getInstance());
         MagicLib.getInstance().getEventManager().register(MinecraftListener.class, CustomWindowTitleHandler.getInstance());
         MagicLib.getInstance().getEventManager().register(RenderLevelListener.class, CustomBlockHitBoxRenderer.getInstance());
         //#if MC > 11502
