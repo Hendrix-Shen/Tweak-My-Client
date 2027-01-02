@@ -1,7 +1,7 @@
 package top.hendrixshen.tweakmyclient.impl.config;
 
+import com.google.common.collect.ImmutableList;
 import fi.dy.masa.malilib.util.restrictions.UsageRestriction;
-import lombok.EqualsAndHashCode;
 import top.hendrixshen.magiclib.api.compat.minecraft.world.item.ItemStackCompat;
 import top.hendrixshen.tweakmyclient.SharedConstants;
 
@@ -25,10 +25,10 @@ import net.minecraft.world.item.ItemStack;
 //#endif
 // CHECKSTYLE.ON: ImportOrder
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-@EqualsAndHashCode(callSuper = false)
 public class ItemStackRestriction extends UsageRestriction<ItemStack> {
     private boolean shouldReParse = false;
     private List<String> namesBlacklist = null;
@@ -41,10 +41,12 @@ public class ItemStackRestriction extends UsageRestriction<ItemStack> {
 
     @Override
     public void setListContents(List<String> namesBlacklist, List<String> namesWhitelist) {
-        if (Minecraft.getInstance().level == null) {
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc == null || mc.level == null) {
             this.shouldReParse = true;
-            this.namesBlacklist = namesBlacklist;
-            this.namesWhitelist = namesWhitelist;
+            this.namesBlacklist = namesBlacklist == null ? Collections.emptyList() : ImmutableList.copyOf(namesBlacklist);
+            this.namesWhitelist = namesWhitelist == null ? Collections.emptyList() : ImmutableList.copyOf(namesWhitelist);
             return;
         }
 
@@ -67,27 +69,15 @@ public class ItemStackRestriction extends UsageRestriction<ItemStack> {
 
     @Override
     public boolean isAllowed(ItemStack value) {
-        if (
-                // CHECKSTYLE.OFF: Indentation
-                // @formatter:off
-                //#if MC > 12004
-                //$$ value.getComponents().isEmpty()
-                //#else
-                value.hasTag()
-                //#endif
-                // @formatter:on
-                // CHECKSTYLE.OFF: Indentation
-        ) {
-            if (this.type == UsageRestriction.ListType.BLACKLIST) {
-                return this.blackList.isEmpty()
-                        || this.blackList.stream().noneMatch(itemStack -> this.matchItems(itemStack, value));
-            }
+        this.reParse();
 
-            return this.type == UsageRestriction.ListType.NONE
-                    || this.whiteList.stream().anyMatch(itemStack -> this.matchItems(itemStack, value));
+        if (this.type == UsageRestriction.ListType.BLACKLIST) {
+            return this.blackList.isEmpty()
+                    || this.blackList.stream().noneMatch(itemStack -> this.matchItems(itemStack, value));
         }
 
-        return super.isAllowed(value);
+        return this.type == UsageRestriction.ListType.NONE
+                || this.whiteList.stream().anyMatch(itemStack -> this.matchItems(itemStack, value));
     }
 
     private boolean matchItems(ItemStack stackA, ItemStack stackB) {
@@ -95,12 +85,12 @@ public class ItemStackRestriction extends UsageRestriction<ItemStack> {
                 // CHECKSTYLE.OFF: Indentation
                 // @formatter:off
                 //#if MC > 12004
-                //$$ stackA.getComponents().isEmpty()
+                //$$ !stackA.getComponentsPatch().isEmpty()
                 //#else
                 stackA.hasTag()
                 //#endif
                 // @formatter:on
-                // CHECKSTYLE.OFF: Indentation
+                // CHECKSTYLE.ON: Indentation
         ) {
             return stackA.isDamageableItem()
                     ? ItemStackCompat.isSameItemSameTags(stackA, stackB)
@@ -111,20 +101,26 @@ public class ItemStackRestriction extends UsageRestriction<ItemStack> {
     }
 
     private ItemStack toItemStack(String string) {
+        if (string == null || string.trim().isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        String trimmed = string.trim();
+
         try {
             //#if MC > 11802
             //#if MC > 12004
             //$$ Minecraft mc = Minecraft.getInstance();
             //$$
-            //$$ if (mc.level == null) {
+            //$$ if (mc == null || mc.level == null) {
             //$$     return ItemStack.EMPTY;
             //$$ }
             //$$
-            //$$ ItemParser itemParser = new ItemParser(Minecraft.getInstance().level.registryAccess());
+            //$$ ItemParser itemParser = new ItemParser(mc.level.registryAccess());
             //#if MC >= 26.1
-            //$$ ItemInput result = itemParser.parse(new StringReader(string));
+            //$$ ItemInput result = itemParser.parse(new StringReader(trimmed));
             //#else
-            //$$ ItemResult result = itemParser.parse(new StringReader(string));
+            //$$ ItemResult result = itemParser.parse(new StringReader(trimmed));
             //#endif
             //#else
             //$$ ItemParser.ItemResult result = ItemParser.parseForItem(
@@ -133,12 +129,12 @@ public class ItemStackRestriction extends UsageRestriction<ItemStack> {
             //#else
             //$$         new HolderLookup.RegistryLookup<>(Registry.ITEM),
             //#endif
-            //$$         new StringReader(string)
+            //$$         new StringReader(trimmed)
             //$$ );
             //#endif
             //$$ Item item = result.item().value();
             //#else
-            ItemParser reader = new ItemParser(new StringReader(string), true);
+            ItemParser reader = new ItemParser(new StringReader(trimmed), true);
             reader.parse();
             Item item = reader.getItem();
             //#endif
