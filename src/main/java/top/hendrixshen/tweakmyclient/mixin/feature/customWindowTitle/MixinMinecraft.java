@@ -32,6 +32,18 @@ public abstract class MixinMinecraft {
     }
     //#endif
 
+    @Inject(
+            //#if MC >= 26.2
+            //$$ method = "close",
+            //#else
+            method = "destroy",
+            //#endif
+            at = @At("HEAD")
+    )
+    private void stopCustomTitleThread(CallbackInfo ci) {
+        CustomWindowTitleHandler.getInstance().onShutdown();
+    }
+
     @Definition(id = "fps", field = "Lnet/minecraft/client/Minecraft;fps:I")
     @Definition(id = "frames", field = "Lnet/minecraft/client/Minecraft;frames:I")
     @Expression("fps = this.frames")
